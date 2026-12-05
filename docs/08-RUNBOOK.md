@@ -2,19 +2,17 @@
 
 ## Requisitos
 
-- Flutter SDK 3.50.2 → `tools\flutter`
-- Android SDK (API 35) + JDK 17
+- Flutter SDK 3.50.2 → `C:\Users\maria\flutter_sdk\flutter`
+- Android SDK (API 35) en `C:\Users\maria\android-sdk` + JDK 17 en `C:\Users\maria\jdk17`
+  (los dos ya están anotados en `flutter config --list`)
 - Backend corriendo en `http://127.0.0.1:8000`
+- Python con Pillow, solo para regenerar íconos
 
 ## Primer arranque
 
 ```powershell
-$env:PATH = "C:\Users\maria\Documents\deepseek-harness\default-workspace\tools\flutter\bin;" + $env:PATH
+$env:PATH = "C:\Users\maria\flutter_sdk\flutter\bin;" + $env:PATH
 flutter doctor
-flutter create --org ar.cuervos --project-name cuervos app
-cd app
-flutter pub add dio flutter_riverpod go_router flutter_secure_storage shared_preferences intl cached_network_image google_fonts
-flutter pub add --dev flutter_launcher_icons flutter_native_splash
 ```
 
 ## Correr en emulador Android
@@ -48,11 +46,31 @@ flutter build apk --release --dart-define=API_BASE_URL=https://api.cuervos.app
 flutter build appbundle --release --dart-define=API_BASE_URL=https://api.cuervos.app
 ```
 
-## Íconos y splash
+## Íconos
+
+Los íconos (Android legacy + adaptativo + monochrome, iOS y web) salen todos del
+mismo PNG: `assets/branding/cuervo-icon-1024.png`.
 
 ```powershell
-dart run flutter_launcher_icons
-dart run flutter_native_splash:create
+# Regenerar todo
+python tools\generate_icons.py
+
+# Ver una hoja de contactos con tamaños reales y el recorte de cada máscara
+python tools\generate_icons.py --preview ..\..\..\tmp\cuervos-icons\preview.png
+
+# Verificar que los íconos del repo coinciden con el PNG fuente (no escribe nada)
+python tools\generate_icons.py --check
+```
+
+`--check` devuelve 1 si algún ícono quedó viejo, así se detecta antes de
+compilar. **No se usa `flutter_launcher_icons`**: el paquete no está en
+`pubspec.yaml` y esta máquina no tiene salida a internet para bajarlo.
+
+Después de regenerar hay que recompilar para que lleguen a la app:
+
+```powershell
+flutter build web --release
+flutter build appbundle --release
 ```
 
 ## Backend
