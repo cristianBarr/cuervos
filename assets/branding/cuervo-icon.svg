@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Anillo azul San Lorenzo -->
+  <circle cx="512" cy="512" r="512" fill="#00325A"/>
+  <!-- Fondo claro -->
+  <circle cx="512" cy="512" r="438" fill="#FFFFFF"/>
+
+  <!-- Cuervo negro -->
+  <g fill="#0A0F14">
+    <!-- cola larga -->
+    <path d="M 640 530 L 950 505 L 925 615 L 665 665 Z"/>
+    <!-- cuerpo -->
+    <ellipse cx="560" cy="610" rx="200" ry="148" transform="rotate(-9 560 610)"/>
+    <!-- cabeza -->
+    <circle cx="430" cy="420" r="132"/>
+    <!-- pico (base dentro de la cabeza para que no queden cortes) -->
+    <path d="M 372 382 L 118 458 L 384 516 Z"/>
+  </g>
+
+  <!-- ojo -->
+  <circle cx="432" cy="398" r="19" fill="#D40B1E"/>
+
+  <!-- patas -->
+  <g stroke="#0A0F14" stroke-width="16" stroke-linecap="round">
+    <line x1="512" y1="742" x2="505" y2="845"/>
+    <line x1="600" y1="742" x2="612" y2="845"/>
+  </g>
+</svg>

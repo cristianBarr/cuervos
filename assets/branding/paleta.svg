@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320">
+  <rect width="960" height="320" fill="#FFFFFF"/>
+
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <rect x="20" y="30" width="210" height="180" rx="16" fill="#00325A"/>
+    <text x="125" y="240" font-size="17" font-weight="bold" fill="#121417">#00325A</text>
+    <text x="125" y="266" font-size="13" fill="#5B6472">Azul institucional (actual)</text>
+
+    <rect x="250" y="30" width="210" height="180" rx="16" fill="#0033A0"/>
+    <text x="355" y="240" font-size="17" font-weight="bold" fill="#121417">#0033A0</text>
+    <text x="355" y="266" font-size="13" fill="#5B6472">Azul camiseta (más vivo)</text>
+
+    <rect x="480" y="30" width="210" height="180" rx="16" fill="#D40B1E"/>
+    <text x="585" y="240" font-size="17" font-weight="bold" fill="#121417">#D40B1E</text>
+    <text x="585" y="266" font-size="13" fill="#5B6472">Grana</text>
+
+    <rect x="710" y="30" width="210" height="180" rx="16" fill="#7A1622"/>
+    <text x="815" y="240" font-size="17" font-weight="bold" fill="#121417">#7A1622</text>
+    <text x="815" y="266" font-size="13" fill="#5B6472">Granate</text>
+  </g>
+</svg>
