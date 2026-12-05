@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import '../../data/auth_repository.dart';
+import '../../data/session.dart';
 import '../squad/squad_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -37,6 +39,13 @@ class SettingsScreen extends StatelessWidget {
             subtitle: 'Qué se puede publicar y cómo reportar',
             onTap: () => _showRules(context),
           ),
+          if (Session.instance.isLoggedIn)
+            _Tile(
+              icon: Icons.delete_outline,
+              title: 'Eliminar mi cuenta',
+              subtitle: 'Borra tu perfil y tus publicaciones',
+              onTap: () => _confirmDelete(context),
+            ),
           const Divider(height: 32),
           const _Tile(
             icon: Icons.info_outline,
@@ -88,6 +97,44 @@ void _showRules(BuildContext context) {
       ],
     ),
   );
+}
+
+Future<void> _confirmDelete(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('¿Eliminar tu cuenta?'),
+      content: const Text(
+        'Se van a borrar tu perfil, tus publicaciones y tus juntadas. '
+        'Esta acción no se puede deshacer.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Eliminar'),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true) return;
+
+  try {
+    await AuthRepository().deleteAccount();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Cuenta eliminada.')),
+    );
+  } catch (e) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$e')),
+    );
+  }
 }
 
 class _Tile extends StatelessWidget {

@@ -33,4 +33,9 @@ class AuthRepository {
   }
 
   Future<void> logout() => Session.instance.clear();
+
+  Future<void> deleteAccount() async {
+    await _api.delete('/auth/me');
+    await Session.instance.clear();
+  }
 }
