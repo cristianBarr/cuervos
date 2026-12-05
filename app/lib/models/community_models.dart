@@ -80,6 +80,30 @@ class CommunityPost {
       );
 }
 
+class CommunityRoom {
+  const CommunityRoom({
+    required this.id,
+    required this.name,
+    required this.category,
+    required this.postsCount,
+    this.description,
+  });
+
+  final int id;
+  final String name;
+  final String category;
+  final int postsCount;
+  final String? description;
+
+  factory CommunityRoom.fromJson(Map<String, dynamic> json) => CommunityRoom(
+        id: json['id'] as int,
+        name: json['name'] as String,
+        category: json['category'] as String? ?? 'general',
+        postsCount: json['posts_count'] as int? ?? 0,
+        description: json['description'] as String?,
+      );
+}
+
 class Sponsor {
   const Sponsor({
     required this.id,

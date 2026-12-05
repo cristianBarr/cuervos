@@ -6,6 +6,7 @@ import '../../data/session.dart';
 import '../../models/community_models.dart';
 import '../../widgets/sponsor_banner.dart';
 import '../auth/login_screen.dart';
+import 'rooms_screen.dart';
 
 String planLabel(String? plan) => switch (plan) {
       'fiesta' => 'Fiesta',
@@ -202,6 +203,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
         title: const Text('LA TRIBUNA'),
         actions: [
           IconButton(
+            tooltip: 'Salas de debate',
+            icon: const Icon(Icons.forum_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const RoomsScreen()),
+            ),
+          ),
+          IconButton(
             tooltip: logged ? 'Mi cuenta' : 'Ingresar',
             icon: Icon(logged ? Icons.account_circle : Icons.login),
             onPressed: () async {
@@ -280,7 +288,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               (_sponsor != null && index > sponsorIndex) ? index - 1 : index;
           if (postIndex >= posts.length) return const SizedBox.shrink();
           final post = posts[postIndex];
-          return _PostCard(
+          return CommunityPostCard(
             post: post,
             onLike: () => _like(post),
             onAttend: () => _attend(post),
@@ -292,8 +300,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
   }
 }
 
-class _PostCard extends StatelessWidget {
-  const _PostCard({
+class CommunityPostCard extends StatelessWidget {
+  const CommunityPostCard({
     required this.post,
     required this.onLike,
     required this.onAttend,
