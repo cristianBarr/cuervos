@@ -6,6 +6,19 @@ Estado al 6/12/2026. Lo que falta, ordenado y con lo que hay que decidir.
 > 37 tests, ícono y ficha listos). Lo que falta no es "terminar la app": es el
 > **circuito de contenido** y los trámites.
 
+## Hecho el 6/12 (B1 a B4)
+
+- **B1** `scripts/seed_content.py` + `scripts/content.json`: carga equipos,
+  partidos, tabla, noticias, plantel y auspiciantes. Idempotente y con
+  `--dry-run`. **Probado de punta a punta**: primera corrida creó todo, segunda
+  dio "Nada para cambiar".
+- **B2** `POST/PATCH/DELETE /api/v1/sponsors` (superusuario). Antes un
+  auspiciante nuevo obligaba a entrar por SQL.
+- **B3** `/docs`, `/redoc` y `/openapi.json` apagados cuando
+  `ENVIRONMENT=production`.
+- **B4** `make_superuser.py --email` y `--revoke`.
+- Arreglado de paso: `scripts/check_db.py` no podía importar `app`.
+
 ---
 
 ## A. Bloqueantes externos (no se resuelven con código)
