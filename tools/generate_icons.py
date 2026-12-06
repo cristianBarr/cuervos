@@ -62,6 +62,11 @@ ADAPTIVE_DP = 108
 # que el anillo no puede pasar de ~61%. Con 56% queda aire y nunca se corta.
 ADAPTIVE_CONTENT_RATIO = 0.56
 
+# Radio del círculo blanco interior del escudo, como fracción del tamaño del
+# escudo (438 de 1024). Lo usa la capa monocroma para recortar el anillo sin
+# tocar el cuervo.
+BADGE_INNER_RATIO = 438 / 1024
+
 # Para el ícono maskable de la web (purpose: "maskable") la zona segura es un
 # círculo del 80% del canvas. Dejamos el contenido en 72% para no quedar justo
 # en el límite: si la máscara del sistema recorta apenas más, el anillo se ve
@@ -158,19 +163,31 @@ def full_bleed(img: Image.Image, size: int) -> Image.Image:
 def monochrome_mask(fg: Image.Image) -> Image.Image:
     """Silueta blanca del cuervo para los íconos con tema dinámico (API 33).
 
-    Toma el alpha de la capa frontal (que ya trae el antialias) y descarta el
-    anillo azul: un píxel se considera azul cuando b - r > 40. El ojo rojo no
-    se descarta porque tiene b < r.
+    Se recorta por **geometría, no por color**: el cuervo y el anillo son los
+    dos azules, así que un filtro por color (como el que había antes, que
+    descartaba lo azul) borraría el cuervo entero.
+
+    Se conserva lo que cae dentro del círculo interior del escudo —donde vive el
+    cuervo— y se descarta el anillo, que está justo afuera.
     """
     fg = fg.convert("RGBA")
-    r, _, b, alpha = fg.split()
-    # Un píxel es "azul" cuando b - r > 20 (ImageChops.subtract ya recorta a 0).
-    # El umbral es bajo a propósito: los bordes suavizados del anillo contra el
-    # blanco tienen poco tinte azul y, si no se descartan, dejan un aro fantasma
-    # dibujado en el ícono monocromo. El cuervo es negro neutro (b - r ~ 0) y el
-    # ojo es rojo (b < r), así que ninguno de los dos se pierde.
-    blueness = ImageChops.subtract(b, r).point(lambda v: 0 if v > 20 else 255)
-    alpha = ImageChops.multiply(alpha, blueness)
+    lado = fg.size[0]
+    # El escudo ocupa ADAPTIVE_CONTENT_RATIO del canvas; su círculo blanco
+    # interior, BADGE_INNER_RATIO del escudo.
+    contenido = lado * ADAPTIVE_CONTENT_RATIO
+    # 0.985: el borde del anillo tiene antialias justo sobre el radio interior.
+    # Sin ese margen, el recorte deja un aro fantasma en la silueta.
+    radio = contenido * BADGE_INNER_RATIO * 0.985
+    centro = lado / 2
+
+    recorte = Image.new("L", fg.size, 0)
+    ImageDraw.Draw(recorte).ellipse(
+        [round(centro - radio), round(centro - radio),
+         round(centro + radio), round(centro + radio)],
+        fill=255,
+    )
+
+    alpha = ImageChops.multiply(fg.getchannel("A"), recorte)
     out = Image.new("RGBA", fg.size, (255, 255, 255, 255))
     out.putalpha(alpha)
     return out
