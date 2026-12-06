@@ -25,7 +25,7 @@ Estado al 6/12/2026. Lo que falta, ordenado y con lo que hay que decidir.
 
 | # | Qué | Quién | Nota |
 |---|---|---|---|
-| 1 | Push de los dos repos | vos | Falta el token. Sin push no hay deploy |
+| 1 | ~~Push de los dos repos~~ | ✅ hecho 6/12 | `fanapp-api` en `37214b1`, `cuervos` en `c8b685c` |
 | 2 | Registrar `cuervos.app` y DNS `api` | vos | CNAME a Render o IP del VPS |
 | 3 | Hosting de la API | vos | Render (USD 7) o VPS DonWeb |
 | 4 | Cuenta demo para revisores | después del deploy | `test@fanapp.com.ar` / `secreto123`, **sin** permisos de admin |
