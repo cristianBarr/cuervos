@@ -45,7 +45,9 @@ enero.** El 8 arranca el reloj.
 | Política de privacidad | `docs/privacidad.html` |
 | Eliminación de cuenta (requisito de Play) | endpoint en la API + opción en la app |
 | Build de release apuntando al dominio | `scripts/release.bat` |
-| `flutter analyze` / `flutter test` | 15 avisos (todos de deprecación), 1 test pasa |
+| `flutter analyze` / `flutter test` | 15 avisos (todos de deprecación), **22 tests pasan** |
+| Permiso de red en release | ✅ `INTERNET` en el manifest principal (ver "trampas") |
+| SDK | `minSdk 24`, `targetSdk 36` (Play pide 35+) |
 
 ## Infraestructura decidida (5/12/2026)
 
@@ -87,8 +89,10 @@ DNS: no hay que recompilar ni publicar otra versión. Si el AAB apuntara a
 
 | Trampa | Por qué duele | Qué hacer |
 |---|---|---|
+| **Permiso `INTERNET` solo en debug** | El template de Flutter lo pone en `src/debug` y `src/profile`, no en `src/main`. El AAB de release no tiene red: la app abre vacía y la rechazan | Ya está en `app/src/main/AndroidManifest.xml`. Si tocás el manifest, verificá que siga |
 | API caída o `api.cuervos.app` sin DNS | La app abre y no carga nada; rechazo por "no funciona" | Probar `/health/db` **antes** de subir el AAB |
 | API en plan free de Render dormida | El revisor entra, espera 50 s y la app parece caída | Plan pago (USD 7/mes) o VPS que no duerma |
+| La cuenta demo de los revisores no existe en producción | Play no puede pasar del login y rechaza por "acceso restringido" | Después del deploy: crear `test@fanapp.com.ar` en la base y probar el login desde el celular |
 | API sin HTTPS válido | `.app` exige HTTPS; el sistema no confía en un cert vencido | Caddy/Let's Encrypt, verificar el candado en el navegador |
 | Mismo `versionCode` en dos subidas | Play rechaza el AAB | Subir `version` en `pubspec.yaml` (ej. `1.0.0+2`) |
 | Política de privacidad no pública | Requisito obligatorio | Publicarla en GitHub Pages desde `docs/` |
@@ -100,9 +104,15 @@ DNS: no hay que recompilar ni publicar otra versión. Si el AAB apuntara a
 ```powershell
 cd projects\cuervos\app
 flutter analyze          # tiene que quedar sin errores
-flutter test             # el smoke test tiene que pasar
+flutter test             # 22 tests: cliente HTTP, sesión y modelos
 python ..\tools\generate_icons.py --check
+cd ..\..
+python projects\cuervos\tools\audit_aab.py   # permiso INTERNET, firma, íconos
 ```
+
+El auditor mira **dentro** del AAB, no el código: verifica que el permiso de
+red haya llegado al manifest final (es el que faltaba), que no haya cleartext,
+que esté firmado y que lleve los íconos. Devuelve 1 si algo crítico falla.
 
 Después, el build (ya apunta solo a `api.cuervos.app`):
 

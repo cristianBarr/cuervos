@@ -39,15 +39,26 @@ class ApiClient {
         : uri.replace(queryParameters: query);
   }
 
+  /// Decodifica el cuerpo como UTF-8 y, si el servidor mandó otra cosa (un
+  /// proxy con latin1, por ejemplo), cae a latin1 en vez de perder el mensaje
+  /// de error.
+  String _texto(http.Response response) {
+    try {
+      return utf8.decode(response.bodyBytes);
+    } on FormatException {
+      return latin1.decode(response.bodyBytes);
+    }
+  }
+
   dynamic _decode(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.bodyBytes.isEmpty) return null;
-      return jsonDecode(utf8.decode(response.bodyBytes));
+      return jsonDecode(_texto(response));
     }
 
     var message = 'Error ${response.statusCode}';
     try {
-      final body = jsonDecode(utf8.decode(response.bodyBytes));
+      final body = jsonDecode(_texto(response));
       if (body is Map<String, dynamic> && body['detail'] != null) {
         message = body['detail'].toString();
       }

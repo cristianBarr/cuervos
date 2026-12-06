@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- OBLIGATORIO en release. El template de Flutter pone este permiso solo
+         en src/debug y src/profile, así que sin esta línea el AAB de release
+         arranca y no puede hacer ni una llamada a la API: la app abre vacía y
+         Play la rechaza por "no funciona". -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="Cuervos"
         android:name="${applicationName}"
