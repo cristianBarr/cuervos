@@ -41,18 +41,43 @@ flutter test
 
 ## Build Android
 
+La app apunta por defecto a **`https://api.cuervos.app`** (`app/lib/core/config.dart`).
+Por eso el build de release no necesita flags:
+
+```powershell
+cd projects\cuervos
+scripts\release.bat                    # AAB firmado contra api.cuervos.app
+scripts\release.bat https://x apk      # además, un APK para probar en el celular
+```
+
+> El `.bat` llama al `.ps1` con `-ExecutionPolicy Bypass` porque en esta máquina
+> la ejecución de scripts de PowerShell está deshabilitada por política.
+>
+> El script rechaza `http://`, `localhost` y `127.0.0.1` en un release. Eso es a
+> propósito: un AAB apuntando a localhost se sube a Play, la app no carga nada
+> y el problema aparece recién después de la revisión.
+
+Comandos sueltos, si alguna vez hace falta a mano:
+
 ```powershell
 flutter build apk --release --dart-define=API_BASE_URL=https://api.cuervos.app
 flutter build appbundle --release --dart-define=API_BASE_URL=https://api.cuervos.app
 ```
 
-## Íconos
+## Escudo e íconos
 
-Los íconos (Android legacy + adaptativo + monochrome, iOS y web) salen todos del
-mismo PNG: `assets/branding/cuervo-icon-1024.png`.
+Son dos pasos, en este orden:
+
+1. **`generate_crow.py` dibuja el escudo** (anillo + cuervo) y escribe el SVG
+   editable y los PNG de `assets/branding/`.
+2. **`generate_icons.py`** toma ese PNG de 1024 y deriva todos los íconos
+   (Android legacy + adaptativo + monochrome, iOS y web).
 
 ```powershell
-# Regenerar todo
+# 1. Escudo: si querés cambiar al cuervo, se edita la lista CUERPO del script
+python tools\generate_crow.py
+
+# 2. Íconos de todas las plataformas
 python tools\generate_icons.py
 
 # Ver una hoja de contactos con tamaños reales y el recorte de cada máscara
@@ -61,6 +86,25 @@ python tools\generate_icons.py --preview ..\..\..\tmp\cuervos-icons\preview.png
 # Verificar que los íconos del repo coinciden con el PNG fuente (no escribe nada)
 python tools\generate_icons.py --check
 ```
+
+El cuervo es **un solo contorno de 20 puntos** suavizado con Catmull-Rom, más
+el pico como triángulo aparte (para que la punta quede filosa), así que
+ajustarlo es cambiar números: la punta del pico, el largo de la cola o la altura
+de la cabeza y el ojo. El SVG que sale tiene las mismas curvas en Bézier, se
+puede editar en Inkscape y sigue siendo válido.
+
+Colores (arriba del script):
+
+| Constante | Valor | Dónde |
+|---|---|---|
+| `AZUL` | `#00325A` | anillo exterior |
+| `CUERVO` | `#00243F` | cuervo: azul oscuro, un punto más profundo que el anillo. Si es el mismo azul, a 48 px el pájaro se pierde |
+| `ROJO` | `#D40B1E` | ojo (rojo grana) |
+
+> **Ojo con la capa monocroma** (Android 13): se recorta **por geometría**
+> (todo lo que está dentro del círculo blanco del escudo), no por color. Antes
+> se descartaba "lo azul" para sacar el anillo, y eso ahora borraría el cuervo
+> entero, porque los dos son azules.
 
 `--check` devuelve 1 si algún ícono quedó viejo, así se detecta antes de
 compilar. **No se usa `flutter_launcher_icons`**: el paquete no está en
@@ -72,6 +116,17 @@ Después de regenerar hay que recompilar para que lleguen a la app:
 flutter build web --release
 flutter build appbundle --release
 ```
+
+## Assets de la ficha de Play
+
+```powershell
+python tools\generate_store_assets.py
+```
+
+Escribe `store/feature-graphic-1024x500.png` y `store/play-icon-512.png`. La
+tipografía es **Roboto Condensed Bold** (nombre) y **Roboto** (resto), con las
+fuentes y su licencia Apache 2.0 en `assets/fonts/`. Es la misma familia que la
+app usa por defecto en Android, así la ficha y la app no se contradicen.
 
 ## Backend
 

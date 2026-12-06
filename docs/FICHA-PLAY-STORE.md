@@ -5,7 +5,7 @@
 | Campo | Valor |
 |---|---|
 | **Nombre** (máx. 30) | `Cuervos: San Lorenzo` |
-| **Descripción corta** (máx. 80) | `Partidos, tabla, noticias y juntadas de la hinchada azulgrana.` |
+| **Descripción corta** (máx. 80) | `Partidos, tabla y noticias de San Lorenzo. La Tribuna del hincha del Ciclón.` (76) |
 | **Categoría** | Deportes |
 | **Etiquetas** | fútbol, San Lorenzo, hinchada, juntadas |
 | **Clasificación** | Todos / Adolescentes (según cuestionario por contenido de usuarios) |
@@ -57,6 +57,10 @@ Contacto: cuervos.app@gmail.com
 | ¿Recopila contactos o fotos? | No |
 | Publicidad | Auspiciantes directos, sin perfilado |
 
+> **En la sección "Anuncios" del formulario hay que declarar que SÍ contiene
+> anuncios.** La franja de auspiciantes es publicidad directa: si se declara
+> que no y el revisor la ve, es rechazo por ficha engañosa.
+
 ## Cuenta de prueba para revisores
 
 - Email: `test@fanapp.com.ar`
@@ -66,14 +70,30 @@ Contacto: cuervos.app@gmail.com
 
 ## Requisitos previos a la subida
 
-- [ ] Política de privacidad pública (GitHub Pages)
-- [ ] Ícono 512×512 PNG
-- [ ] Feature graphic 1024×500
-- [ ] Al menos 2 capturas de teléfono (mín. 1080 px de alto)
-- [ ] AAB firmado (`flutter build appbundle`)
-- [ ] Cuenta Play Console (USD 25)
-- [ ] Cuestionario de clasificación de contenido
-- [ ] Data safety completo
+| Requisito | Estado |
+|---|---|
+| Política de privacidad pública (GitHub Pages) | ❌ falta el push |
+| Ícono 512×512 PNG | ✅ `store/play-icon-512.png` |
+| Feature graphic 1024×500 | ✅ `store/feature-graphic-1024x500.png` |
+| Al menos 2 capturas de teléfono | ⚠️ hay 2 en `screenshots/`, conviene sumar más |
+| AAB firmado | ⚠️ el de disco quedó viejo; sale de `scripts\release.bat` |
+| Cuenta Play Console (USD 25) | ❌ 8/1/2027 |
+| Cuestionario de clasificación de contenido | ❌ |
+| Data safety completo | ❌ |
+
+## Palabras clave (ASO)
+
+Play no tiene campo de keywords: el posicionamiento sale del **título**, la
+**descripción corta** y las **reseñas**. Las cuatro palabras que tienen que
+aparecer sí o sí son: **San Lorenzo**, **Ciclón**, **hincha** y **La Tribuna**.
+
+| Dónde | Texto |
+|---|---|
+| Título | `Cuervos: San Lorenzo` |
+| Corta | `Partidos, tabla y noticias de San Lorenzo. La Tribuna del hincha del Ciclón.` |
+
+La descripción larga ya las repite en contexto. No meterlas de relleno: Google
+penaliza el keyword stuffing igual que un usuario que lee basura.
 
 ## Textos de la ficha (alternativa corta)
 
