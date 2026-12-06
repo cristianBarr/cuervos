@@ -38,9 +38,12 @@ class SquadScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 8),
             children: [
               for (final position in order)
-                if (grouped[position]?.isNotEmpty ?? false) ...[
+                // El `case` liga la lista no nula en `lista`, así no hace falta
+                // el `!` ni buscar dos veces en el mapa.
+                if (grouped[position] case final List<Player> lista
+                    when lista.isNotEmpty) ...[
                   _Header(_labels[position] ?? position),
-                  for (final player in grouped[position]!) _PlayerTile(player: player),
+                  for (final player in lista) _PlayerTile(player: player),
                 ],
             ],
           );

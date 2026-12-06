@@ -63,7 +63,10 @@ class CommunityPost {
   factory CommunityPost.fromJson(Map<String, dynamic> json) => CommunityPost(
         id: json['id'] as int,
         authorName: json['author_name'] as String? ?? 'Hincha',
-        body: json['body'] as String,
+        // Tolerante a propósito: si el día de mañana el endpoint devuelve un
+        // body nulo (o un payload de otra forma), la pantalla muestra el post
+        // vacío en vez de reventar con "null is not a subtype of String".
+        body: json['body'] as String? ?? '',
         kind: json['kind'] as String? ?? 'general',
         likesCount: json['likes_count'] as int? ?? 0,
         likedByMe: json['liked_by_me'] as bool? ?? false,
@@ -97,7 +100,7 @@ class CommunityRoom {
 
   factory CommunityRoom.fromJson(Map<String, dynamic> json) => CommunityRoom(
         id: json['id'] as int,
-        name: json['name'] as String,
+        name: json['name'] as String? ?? '',
         category: json['category'] as String? ?? 'general',
         postsCount: json['posts_count'] as int? ?? 0,
         description: json['description'] as String?,
@@ -123,7 +126,7 @@ class Sponsor {
 
   factory Sponsor.fromJson(Map<String, dynamic> json) => Sponsor(
         id: json['id'] as int,
-        name: json['name'] as String,
+        name: json['name'] as String? ?? '',
         ctaLabel: json['cta_label'] as String? ?? 'Ver más',
         tagline: json['tagline'] as String?,
         ctaUrl: json['cta_url'] as String?,

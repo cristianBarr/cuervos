@@ -1,5 +1,24 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
 import '../models/community_models.dart';
 import 'api_client.dart';
+
+/// El endpoint de La Tribuna respondió algo que no se puede leer como post.
+///
+/// Pasa cuando se apunta a una URL equivocada (por ejemplo, un mock donde
+/// `/community/posts` cae en la ruta de noticias) o si la API cambia el
+/// contrato. Se lanza solamente si NINGÚN item se pudo leer: si hay uno solo
+/// sano, se muestran los sanos y se avisa por consola.
+class CommunityParseException implements Exception {
+  CommunityParseException(this.mensaje);
+
+  final String mensaje;
+
+  @override
+  String toString() => mensaje;
+}
 
 class CommunityPage {
   const CommunityPage({required this.total, required this.items});
@@ -19,9 +38,30 @@ class CommunityRepository {
       'offset': '$offset',
       if (roomId != null) 'room_id': '$roomId',
     }) as Map<String, dynamic>;
-    final items = (data['items'] as List<dynamic>? ?? const [])
-        .map((e) => CommunityPost.fromJson(e as Map<String, dynamic>))
-        .toList();
+
+    final crudos = data['items'] as List<dynamic>? ?? const [];
+    final items = <CommunityPost>[];
+    final errores = <String>[];
+
+    for (final crudo in crudos) {
+      try {
+        items.add(CommunityPost.fromJson(crudo as Map<String, dynamic>));
+      } catch (e) {
+        errores.add('$e');
+        _loguearCrudo('post', crudo, e);
+      }
+    }
+
+    // Si el endpoint mandó items pero no se pudo leer ninguno, no es "no hay
+    // datos": es un payload con otra forma. Mejor un error con detalle que una
+    // pantalla vacía que parece un problema de contenido.
+    if (items.isEmpty && errores.isNotEmpty) {
+      throw CommunityParseException(
+        'No pudimos leer los posts de La Tribuna: ${errores.length} item(s) '
+        'con formato inesperado. Primer error: ${errores.first}',
+      );
+    }
+
     return CommunityPage(total: data['total'] as int? ?? items.length, items: items);
   }
 
@@ -67,9 +107,24 @@ class CommunityRepository {
 
   Future<List<CommunityRoom>> rooms() async {
     final data = await _api.getJson('/community/rooms') as List<dynamic>;
-    return data
-        .map((e) => CommunityRoom.fromJson(e as Map<String, dynamic>))
-        .toList();
+    final salas = <CommunityRoom>[];
+    final errores = <String>[];
+
+    for (final crudo in data) {
+      try {
+        salas.add(CommunityRoom.fromJson(crudo as Map<String, dynamic>));
+      } catch (e) {
+        errores.add('$e');
+        _loguearCrudo('sala', crudo, e);
+      }
+    }
+
+    if (salas.isEmpty && errores.isNotEmpty) {
+      throw CommunityParseException(
+        'No pudimos leer las salas: ${errores.first}',
+      );
+    }
+    return salas;
   }
 
   Future<CommunityRoom> createRoom({
@@ -85,6 +140,20 @@ class CommunityRepository {
     }) as Map<String, dynamic>;
     return CommunityRoom.fromJson(data);
   }
+
+  /// Deja en consola el item crudo que no se pudo parsear.
+  ///
+  /// Sin esto, en web release un error minificado (`type 'minified:vH' is not
+  /// a subtype of type 'String'`) no dice absolutamente nada sobre qué llegó.
+  /// Con el JSON crudo se ve en un segundo si el endpoint devolvió otra cosa.
+  void _loguearCrudo(String que, Object? crudo, Object error) {
+    debugPrint('[La Tribuna] no se pudo leer un $que: $error');
+    try {
+      debugPrint('[La Tribuna] payload crudo: ${jsonEncode(crudo)}');
+    } catch (_) {
+      debugPrint('[La Tribuna] payload crudo (no serializable): $crudo');
+    }
+  }
 }
 
 class SponsorRepository {
@@ -92,9 +161,18 @@ class SponsorRepository {
 
   final ApiClient _api;
 
+  /// La API devuelve un auspiciante o `null` (no una lista).
   Future<Sponsor?> active() async {
     final data = await _api.getJson('/sponsors/active');
     if (data == null) return null;
+    if (data is List) {
+      // Contrato distinto al esperado: se avisa y se toma el primero, así el
+      // banner funciona igual en vez de tirar la pantalla.
+      debugPrint('[Auspiciantes] se esperaba un objeto y llegó una lista; '
+          'uso el primero.');
+      if (data.isEmpty) return null;
+      return Sponsor.fromJson(data.first as Map<String, dynamic>);
+    }
     return Sponsor.fromJson(data as Map<String, dynamic>);
   }
 }

@@ -284,11 +284,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
         padding: const EdgeInsets.only(top: 8, bottom: 96),
         itemCount: posts.length + (_sponsor != null ? 1 : 0),
         itemBuilder: (context, index) {
-          if (_sponsor != null && index == sponsorIndex) {
-            return SponsorBanner(sponsor: _sponsor!);
+          // Copia local del auspiciante: el campo puede cambiar entre el
+          // chequeo y el uso, y con `!` eso explotaba.
+          final sponsor = _sponsor;
+          if (sponsor != null && index == sponsorIndex) {
+            return SponsorBanner(sponsor: sponsor);
           }
           final postIndex =
-              (_sponsor != null && index > sponsorIndex) ? index - 1 : index;
+              (sponsor != null && index > sponsorIndex) ? index - 1 : index;
           if (postIndex >= posts.length) return const SizedBox.shrink();
           final post = posts[postIndex];
           return CommunityPostCard(
@@ -337,6 +340,13 @@ class CommunityPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Copias locales: al ser `final` el compilador las promueve dentro del if y
+    // no hace falta el `!`, que revienta si el valor es nulo.
+    final cuando = _when;
+    final aporte = post.contribution;
+    final lugar = post.place;
+    final requisitos = post.requirements;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.all(14),
@@ -402,14 +412,14 @@ class CommunityPostCard extends StatelessWidget {
               runSpacing: 6,
               children: [
                 _Chip(icon: planIcon(post.plan), label: planLabel(post.plan)),
-                if (_when != null)
-                  _Chip(icon: Icons.schedule, label: _when!),
+                if (cuando != null)
+                  _Chip(icon: Icons.schedule, label: cuando),
 
-                if (post.contribution != null)
-                  _Chip(icon: Icons.payments_outlined, label: post.contribution!),
+                if (aporte != null)
+                  _Chip(icon: Icons.payments_outlined, label: aporte),
               ],
             ),
-            if (post.place != null) ...[
+            if (lugar != null) ...[
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -417,13 +427,13 @@ class CommunityPostCard extends StatelessWidget {
                       size: 14, color: AppColors.textoSuave),
                   const SizedBox(width: 4),
                   Expanded(
-                    child: Text(post.place!,
+                    child: Text(lugar,
                         style: Theme.of(context).textTheme.bodySmall),
                   ),
                 ],
               ),
             ],
-            if (post.requirements != null) ...[
+            if (requisitos != null) ...[
               const SizedBox(height: 6),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -433,7 +443,7 @@ class CommunityPostCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      post.requirements!,
+                      requisitos,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
