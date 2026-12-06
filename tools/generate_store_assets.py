@@ -61,8 +61,18 @@ def escribir_con_tracking(dibujo: ImageDraw.ImageDraw, xy: tuple[int, int],
     return x - xy[0]
 
 
+def recortar_a_contenido(img: Image.Image) -> Image.Image:
+    """Recorta el margen transparente del PNG para aprovechar el espacio."""
+    caja = img.getchannel("A").getbbox()
+    return img.crop(caja) if caja else img
+
+
 def build_feature_graphic(raiz: Path, escudo: Image.Image) -> Image.Image:
-    """Gráfico destacado 1024x500."""
+    """Gráfico destacado 1024x500.
+
+    Sobre el fondo azul el cuervo va en BLANCO: el navy del ícono se perdería
+    contra el azul. Se usa el alfa de la silueta como máscara para pintarlo.
+    """
     ancho, alto = FEATURE_SIZE
     img = Image.new("RGB", FEATURE_SIZE, AZUL)
     dibujo = ImageDraw.Draw(img)
@@ -71,17 +81,18 @@ def build_feature_graphic(raiz: Path, escudo: Image.Image) -> Image.Image:
     franja = 12
     dibujo.rectangle((0, alto - franja, ancho, alto), fill=GRANA)
 
-    # Escudo a la izquierda, centrado en el área útil.
-    # Se pega con su propio canal alfa como máscara: sin eso, las esquinas
-    # transparentes del badge salen como un cuadrado blanco.
-    tam = 328
-    x_escudo = 64
-    y_escudo = (alto - franja - tam) // 2
-    redimensionado = escudo.resize((tam, tam), Image.LANCZOS)
-    img.paste(redimensionado, (x_escudo, y_escudo), redimensionado)
+    # Cuervo blanco a la izquierda.
+    con = recortar_a_contenido(escudo)
+    alto_cuervo = 300
+    ancho_cuervo = round(con.width / con.height * alto_cuervo)
+    silueta = con.resize((ancho_cuervo, alto_cuervo), Image.LANCZOS)
+    x_cuervo = 64
+    y_cuervo = (alto - franja - alto_cuervo) // 2
+    blanco = Image.new("RGB", silueta.size, BLANCO)
+    img.paste(blanco, (x_cuervo, y_cuervo), silueta)
 
     # Bloque de texto.
-    x_texto = x_escudo + tam + 64
+    x_texto = x_cuervo + ancho_cuervo + 52
     fuente_titulo = cargar_fuente(raiz, "RobotoCondensed-Bold.ttf", 118)
     fuente_club = cargar_fuente(raiz, "Roboto-Medium.ttf", 33)
     fuente_tag = cargar_fuente(raiz, "Roboto-Medium.ttf", 25)
@@ -110,10 +121,14 @@ def build_feature_graphic(raiz: Path, escudo: Image.Image) -> Image.Image:
 
 
 def build_play_icon(escudo: Image.Image) -> Image.Image:
-    """Ícono de la ficha: 512x512 sobre blanco, opaco (Play no quiere alpha)."""
+    """Ícono de la ficha: 512x512, cuervo sobre blanco, opaco (sin alpha)."""
     fondo = Image.new("RGB", (PLAY_ICON_SIZE, PLAY_ICON_SIZE), BLANCO)
-    escalado = escudo.resize((PLAY_ICON_SIZE, PLAY_ICON_SIZE), Image.LANCZOS)
-    fondo.paste(escalado, (0, 0), escalado)
+    con = recortar_a_contenido(escudo)
+    objetivo = round(PLAY_ICON_SIZE * 0.92)
+    ancho = round(con.width / con.height * objetivo)
+    silueta = con.resize((ancho, objetivo), Image.LANCZOS)
+    fondo.paste(silueta, ((PLAY_ICON_SIZE - ancho) // 2,
+                          (PLAY_ICON_SIZE - objetivo) // 2), silueta)
     return fondo
 
 

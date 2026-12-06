@@ -57,15 +57,12 @@ LEGACY_DP = 48
 # Tamaño lógico de cada capa del ícono adaptativo (108dp es el estándar).
 ADAPTIVE_DP = 108
 
-# Qué porcentaje del canvas de 108dp ocupa el contenido (anillo + cuervo).
-# El sistema recorta hasta dejar un círculo visible de ~66dp de diámetro, así
-# que el anillo no puede pasar de ~61%. Con 56% queda aire y nunca se corta.
-ADAPTIVE_CONTENT_RATIO = 0.56
-
-# Radio del círculo blanco interior del escudo, como fracción del tamaño del
-# escudo (438 de 1024). Lo usa la capa monocroma para recortar el anillo sin
-# tocar el cuervo.
-BADGE_INNER_RATIO = 438 / 1024
+# Qué porcentaje del canvas de 108dp ocupa el contenido (el cuervo).
+# El PNG fuente ya deja margen propio (el contorno ocupa 760 de 1024), así que
+# acá se escala el lienzo entero y el cuervo queda un poco más chico.
+# Con 0.80 el cuervo mide ~64dp: entra en la zona segura sin que el ala ni la
+# cola se corten con las máscaras circulares.
+ADAPTIVE_CONTENT_RATIO = 0.80
 
 # Para el ícono maskable de la web (purpose: "maskable") la zona segura es un
 # círculo del 80% del canvas. Dejamos el contenido en 72% para no quedar justo
@@ -160,36 +157,26 @@ def full_bleed(img: Image.Image, size: int) -> Image.Image:
     return img.resize((size, size), Image.LANCZOS)
 
 
+def recortar_a_contenido(img: Image.Image) -> Image.Image:
+    """Recorta el margen transparente que trae el PNG fuente.
+
+    El cuervo ocupa 760 de 1024 px del archivo (deja aire a propósito), pero en
+    un ícono ese aire se suma al padding del launcher y el dibujo queda chico.
+    Recortando primero, el porcentaje que se pida es el que se ve.
+    """
+    caja = img.getchannel("A").getbbox()
+    return img.crop(caja) if caja else img
+
+
 def monochrome_mask(fg: Image.Image) -> Image.Image:
     """Silueta blanca del cuervo para los íconos con tema dinámico (API 33).
 
-    Se recorta por **geometría, no por color**: el cuervo y el anillo son los
-    dos azules, así que un filtro por color (como el que había antes, que
-    descartaba lo azul) borraría el cuervo entero.
-
-    Se conserva lo que cae dentro del círculo interior del escudo —donde vive el
-    cuervo— y se descarta el anillo, que está justo afuera.
+    Sin anillo, la capa frontal ES el cuervo: alcanza con su canal alfa. Antes
+    había que recortar el anillo por color o por radio; ahora no sobra nada.
     """
     fg = fg.convert("RGBA")
-    lado = fg.size[0]
-    # El escudo ocupa ADAPTIVE_CONTENT_RATIO del canvas; su círculo blanco
-    # interior, BADGE_INNER_RATIO del escudo.
-    contenido = lado * ADAPTIVE_CONTENT_RATIO
-    # 0.985: el borde del anillo tiene antialias justo sobre el radio interior.
-    # Sin ese margen, el recorte deja un aro fantasma en la silueta.
-    radio = contenido * BADGE_INNER_RATIO * 0.985
-    centro = lado / 2
-
-    recorte = Image.new("L", fg.size, 0)
-    ImageDraw.Draw(recorte).ellipse(
-        [round(centro - radio), round(centro - radio),
-         round(centro + radio), round(centro + radio)],
-        fill=255,
-    )
-
-    alpha = ImageChops.multiply(fg.getchannel("A"), recorte)
     out = Image.new("RGBA", fg.size, (255, 255, 255, 255))
-    out.putalpha(alpha)
+    out.putalpha(fg.getchannel("A"))
     return out
 
 
@@ -241,14 +228,18 @@ BACKGROUND_XML = """<?xml version="1.0" encoding="utf-8"?>
 def generate_android(src: Image.Image, res: Path, written: list[Path]) -> None:
     """Escribe los mipmaps, las capas adaptativas y los XML."""
     fg_full = whiteness_to_alpha(src)
+    con = recortar_a_contenido(src)
 
     for density, factor in DENSITIES.items():
         folder = res / f"mipmap-{density}"
 
-        # 1. Ícono legacy: el cuadrado completo, como viene diseñado.
+        # 1. Ícono legacy (API < 26): el cuervo sobre blanco, ocupando el 92%
+        #    del cuadrado. El PNG fuente es transparente, así que acá se
+        #    aplana: si no, en un launcher con fondo oscuro el cuervo azul
+        #    desaparece.
         legacy_px = round(LEGACY_DP * factor)
         path = folder / "ic_launcher.png"
-        write_png(full_bleed(src, legacy_px), path)
+        write_png(flat(con, legacy_px, 0.92), path)
         written.append(path)
 
         # 2. Capa frontal adaptativa: el anillo achicado y centrado, con el
@@ -302,7 +293,7 @@ def generate_ios(src: Image.Image, appiconset: Path,
 
     iOS no acepta canal alpha: se aplana sobre blanco y se guarda en RGB.
     """
-    source = flat(src, src.width, 1.0)  # el ícono de iOS es full-bleed
+    source = flat(recortar_a_contenido(src), src.width, 0.92)
     for filename, px in parse_ios_sizes(appiconset / "Contents.json"):
         path = appiconset / filename
         if path in written:
@@ -316,24 +307,23 @@ def generate_ios(src: Image.Image, appiconset: Path,
 
 def generate_web(src: Image.Image, web: Path, written: list[Path]) -> None:
     """Genera favicon, íconos normales e íconos maskable."""
-    fg_full = whiteness_to_alpha(src)
+    con = recortar_a_contenido(src)
 
-    # El favicon es chico: conviene ir al hueso del diseño (anillo grande) para
-    # que a 16-32 px no quede un cuervo perdido en un cuadrado blanco.
+    # El favicon es chico: conviene que el cuervo ocupe casi todo.
     path = web / "favicon.png"
-    write_png(flat(src, FAVICON_SIZE, 1.0), path)
+    write_png(flat(con, FAVICON_SIZE, 0.96), path)
     written.append(path)
 
     for rel, size in WEB_ICONS.items():
         path = web.parent / rel
-        write_png(flat(src, size, 1.0), path)
+        write_png(flat(con, size, 0.92), path)
         written.append(path)
 
-    # Maskable: el contenido va al 80% y el resto es fondo sólido, para que
+    # Maskable: el contenido va al 72% y el resto es fondo sólido, para que
     # cualquier máscara (círculo, squircle, cuadrado redondeado) no lo corte.
     for rel, size in WEB_MASKABLE.items():
         path = web.parent / rel
-        write_png(flat(fg_full, size, MASKABLE_CONTENT_RATIO), path)
+        write_png(flat(con, size, MASKABLE_CONTENT_RATIO), path)
         written.append(path)
 
 
@@ -383,10 +373,12 @@ def build_preview(src: Image.Image, path: Path) -> None:
     cell = 192
     tiles: list[Image.Image] = []
 
-    # Fila 1: los 5 íconos legacy (API < 26) a su tamaño real, escalados a la
-    # tarjeta para poder compararlos. El PNG cambia de tamaño, el tile no.
+    # Fila 1: los 5 íconos legacy (API < 26) a su tamaño real. Se dibujan con
+    # el MISMO pipeline que generate_android (recorte + 92% + fondo blanco);
+    # si acá se usara otro criterio, el preview mentiría.
+    con = recortar_a_contenido(src)
     for px in (48, 72, 96, 144, 192):
-        icono = full_bleed(src, px)
+        icono = flat(con, px, 0.92)
         capa = Image.new("RGBA", (cell, cell), (0, 0, 0, 0))
         capa.alpha_composite(icono, ((cell - px) // 2, (cell - px) // 2))
         tiles.append(card(cell, CARD_LIGHT, capa))
