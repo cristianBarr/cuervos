@@ -162,8 +162,12 @@ class _LoginScreenState extends State<LoginScreen> {
             if (Session.instance.isLoggedIn)
               TextButton(
                 onPressed: () async {
+                  // Guardamos el Navigator antes del await: después ya no se
+                  // puede tocar `context` (el widget podría estar desmontado).
+                  final navigator = Navigator.of(context);
                   await _repo.logout();
-                  if (mounted) Navigator.of(context).pop(false);
+                  if (!mounted) return;
+                  navigator.pop(false);
                 },
                 child: const Text('Cerrar sesión'),
               ),

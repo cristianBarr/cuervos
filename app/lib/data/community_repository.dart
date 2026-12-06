@@ -38,7 +38,7 @@ class CommunityRepository {
     final data = await _api.postJson('/community/posts', {
       'body': body,
       'kind': kind,
-      if (roomId != null) 'room_id': roomId,
+      'room_id': ?roomId,
       if (plan != null && plan.isNotEmpty) 'plan': plan,
       if (place != null && place.isNotEmpty) 'place': place,
       if (scheduledAt != null)

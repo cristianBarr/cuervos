@@ -125,6 +125,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   Future<void> _report(CommunityPost post) async {
     if (!await _requireLogin()) return;
+    if (!mounted) return;
     final controller = TextEditingController();
     final reason = await showDialog<String>(
       context: context,
@@ -170,6 +171,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   Future<void> _compose() async {
     if (!await _requireLogin()) return;
+    if (!mounted) return;
     final result = await showModalBottomSheet<_ComposeResult>(
       context: context,
       isScrollControlled: true,
@@ -302,6 +304,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
 class CommunityPostCard extends StatelessWidget {
   const CommunityPostCard({
+    super.key,
     required this.post,
     required this.onLike,
     required this.onAttend,

@@ -28,7 +28,7 @@ class PostDetailScreen extends StatelessWidget {
               height: 200,
               width: double.infinity,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           Padding(
             padding: const EdgeInsets.all(20),

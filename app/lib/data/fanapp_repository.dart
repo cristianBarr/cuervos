@@ -30,7 +30,7 @@ class FanAppRepository {
   Future<List<Post>> getPosts({int limit = 20, String? category}) async {
     final data = await _api.getJson('/posts', query: {
       'limit': '$limit',
-      if (category != null) 'category': category,
+      'category': ?category,
     }) as Map<String, dynamic>;
     final items = data['items'] as List<dynamic>? ?? const [];
     return items

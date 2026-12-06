@@ -55,6 +55,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
       );
       if (ok != true) return;
     }
+    if (!mounted) return;
 
     final result = await showDialog<_RoomDraft>(
       context: context,
@@ -276,6 +277,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
       );
       if (ok != true) return;
     }
+    if (!mounted) return;
 
     final controller = TextEditingController();
     final text = await showDialog<String>(
