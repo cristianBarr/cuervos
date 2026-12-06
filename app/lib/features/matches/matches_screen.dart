@@ -5,6 +5,7 @@ import '../../data/fanapp_repository.dart';
 import '../../models/models.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/match_card.dart';
+import '../../widgets/cuervos_app_bar.dart';
 
 class MatchesScreen extends StatelessWidget {
   const MatchesScreen({super.key});
@@ -14,7 +15,7 @@ class MatchesScreen extends StatelessWidget {
     final repo = FanAppRepository();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('PARTIDOS')),
+      appBar: const CuervosAppBar('PARTIDOS'),
       body: AsyncView<List<MatchItem>>(
         load: repo.getMatches,
         isEmpty: (data) => data.isEmpty,

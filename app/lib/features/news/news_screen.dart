@@ -5,6 +5,7 @@ import '../../data/fanapp_repository.dart';
 import '../../models/models.dart';
 import '../../widgets/async_view.dart';
 import 'post_detail_screen.dart';
+import '../../widgets/cuervos_app_bar.dart';
 
 class NewsScreen extends StatelessWidget {
   const NewsScreen({super.key});
@@ -14,7 +15,7 @@ class NewsScreen extends StatelessWidget {
     final repo = FanAppRepository();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('NOTICIAS')),
+      appBar: const CuervosAppBar('NOTICIAS'),
       body: AsyncView<List<Post>>(
         load: () => repo.getPosts(limit: 20),
         isEmpty: (data) => data.isEmpty,

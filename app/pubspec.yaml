@@ -60,6 +60,12 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Solo la marca que usa la app (la barra superior). El resto de los PNG de
+  # branding son fuentes de diseño y no se empaquetan. La copia de acá la
+  # genera tools/generate_crow.py desde el mismo contorno que los íconos.
+  assets:
+    - assets/branding/cuervo-blanco-256.png
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

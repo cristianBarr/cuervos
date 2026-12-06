@@ -6,6 +6,7 @@ import '../../data/fanapp_repository.dart';
 import '../../models/models.dart';
 import '../../widgets/async_view.dart';
 import '../../widgets/match_card.dart';
+import '../../widgets/cuervos_app_bar.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -15,15 +16,7 @@ class HomeScreen extends StatelessWidget {
     final repo = FanAppRepository();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('CUERVOS'),
-        actions: const [
-          Padding(
-            padding: EdgeInsets.only(right: 16),
-            child: Icon(Icons.sports_soccer, size: 22),
-          ),
-        ],
-      ),
+      appBar: const CuervosAppBar('CUERVOS'),
       body: ListView(
         padding: const EdgeInsets.only(top: 8, bottom: 24),
         children: [

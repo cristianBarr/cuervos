@@ -6,6 +6,7 @@ import '../../data/session.dart';
 import '../../models/community_models.dart';
 import '../auth/login_screen.dart';
 import 'community_screen.dart';
+import '../../widgets/cuervos_app_bar.dart';
 
 /// Lista de salas de debate de la comunidad.
 class RoomsScreen extends StatefulWidget {
@@ -79,7 +80,7 @@ class _RoomsScreenState extends State<RoomsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('SALAS')),
+      appBar: const CuervosAppBar('SALAS'),
       body: _body(),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _createRoom,
@@ -323,10 +324,7 @@ class _RoomDetailScreenState extends State<RoomDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.room.name.toUpperCase(),
-            maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
+      appBar: CuervosAppBar(widget.room.name.toUpperCase()),
       body: _body(),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _write,

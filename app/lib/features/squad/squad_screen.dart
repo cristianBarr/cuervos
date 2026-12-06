@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../data/fanapp_repository.dart';
 import '../../models/models.dart';
 import '../../widgets/async_view.dart';
+import '../../widgets/cuervos_app_bar.dart';
 
 class SquadScreen extends StatelessWidget {
   const SquadScreen({super.key});
@@ -21,7 +22,7 @@ class SquadScreen extends StatelessWidget {
     final repo = FanAppRepository();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('PLANTEL')),
+      appBar: const CuervosAppBar('PLANTEL'),
       body: AsyncView<List<Player>>(
         load: () => repo.getPlayers(teamId: AppConfig.sanLorenzoTeamId),
         isEmpty: (data) => data.isEmpty,

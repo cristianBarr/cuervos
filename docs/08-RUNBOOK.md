@@ -106,6 +106,18 @@ Colores (arriba del script):
 > se descartaba "lo azul" para sacar el anillo, y eso ahora borraría el cuervo
 > entero, porque los dos son azules.
 
+### Marca de la barra superior
+
+La app muestra el cuervo en blanco a la derecha de la barra azul
+(`lib/widgets/cuervos_app_bar.dart`). El PNG que usa está **dos veces**:
+
+- `assets/branding/cuervo-blanco-256.png` → fuente de diseño
+- `app/assets/branding/cuervo-blanco-256.png` → la que se empaqueta
+
+Son dos porque Flutter no puede bundlear archivos de afuera de `app/`. Las dos
+las escribe `generate_crow.py` desde el mismo contorno, así que no se
+desincronizan. Si tocás una a mano, la próxima regeneración la pisa.
+
 `--check` devuelve 1 si algún ícono quedó viejo, así se detecta antes de
 compilar. **No se usa `flutter_launcher_icons`**: el paquete no está en
 `pubspec.yaml` y esta máquina no tiene salida a internet para bajarlo.

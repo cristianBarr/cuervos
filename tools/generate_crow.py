@@ -40,6 +40,7 @@ from PIL import Image, ImageDraw
 # --- Identidad -------------------------------------------------------------
 NAVY = (0, 36, 63)        # #00243F cuerpo del cuervo (azul oscuro)
 GRANA = (212, 11, 30)     # #D40B1E ojo, rojo grana de San Lorenzo
+BLANCO = (255, 255, 255)  # versión de una sola tinta para fondos oscuros
 
 # Posición del ojo, en coordenadas del contorno. Va dentro de la cabeza,
 # apenas atrás y arriba de la base del pico (medido sobre la silueta: a esa
@@ -133,11 +134,16 @@ def normalizar(puntos: list[tuple[float, float]]) -> list[tuple[float, float]]:
     return [(x * escala + dx, y * escala + dy) for (x, y) in puntos]
 
 
-def dibujar(puntos: list[tuple[float, float]], tamano: int) -> Image.Image:
+def dibujar(puntos: list[tuple[float, float]], tamano: int,
+            color: tuple[int, int, int] = NAVY,
+            ojo: tuple[int, int, int] = GRANA) -> Image.Image:
     """Rasteriza el cuervo sobre RGBA transparente (sin anillo).
 
     Fondo transparente a propósito: el color de atrás lo pone la capa de fondo
     del ícono adaptativo (blanco) y, en la web o en la ficha, el que corresponda.
+
+    `color` permite sacar la versión blanca que usa la app en la barra azul,
+    donde el navy no se vería.
     """
     sup = tamano * SUPER
     lienzo = Image.new("RGBA", (sup, sup), (0, 0, 0, 0))
@@ -146,13 +152,13 @@ def dibujar(puntos: list[tuple[float, float]], tamano: int) -> Image.Image:
 
     suaves = catmull_rom_puntos(normalizar(puntos))
     d.polygon([(x * escala * SUPER, y * escala * SUPER) for (x, y) in suaves],
-              fill=NAVY + (255,))
+              fill=color + (255,))
 
     ox, oy = OJO
     ro = OJO_R * escala * SUPER
     d.ellipse([ox * escala * SUPER - ro, oy * escala * SUPER - ro,
                ox * escala * SUPER + ro, oy * escala * SUPER + ro],
-              fill=GRANA + (255,))
+              fill=ojo + (255,))
 
     return lienzo.resize((tamano, tamano), Image.LANCZOS)
 
@@ -179,6 +185,21 @@ def main() -> int:
         destino = branding / f"cuervo-icon-{tamano}.png"
         img.save(destino, "PNG", optimize=True)
         print(f"  {destino.relative_to(raiz)}  ({tamano}px)")
+
+    # Versión blanca de una sola tinta: es la que va en la barra azul de la app
+    # (el navy se perdería contra el fondo) y en cualquier superficie oscura.
+    blanco = dibujar(puntos, 256, color=BLANCO, ojo=BLANCO)
+    destino = branding / "cuervo-blanco-256.png"
+    blanco.save(destino, "PNG", optimize=True)
+    print(f"  {destino.relative_to(raiz)}  (256px, blanco)")
+
+    # Copia DENTRO de la app. Flutter no puede bundlear archivos de afuera del
+    # proyecto, y el proyecto es app/. Se genera acá para que las dos copias
+    # salgan siempre del mismo contorno y no se desincronicen.
+    copia = raiz / "app" / "assets" / "branding" / "cuervo-blanco-256.png"
+    copia.parent.mkdir(parents=True, exist_ok=True)
+    blanco.save(copia, "PNG", optimize=True)
+    print(f"  {copia.relative_to(raiz)}  (copia para la app)")
 
     return 0
 

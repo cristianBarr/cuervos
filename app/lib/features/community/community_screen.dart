@@ -7,6 +7,7 @@ import '../../models/community_models.dart';
 import '../../widgets/sponsor_banner.dart';
 import '../auth/login_screen.dart';
 import 'rooms_screen.dart';
+import '../../widgets/cuervos_app_bar.dart';
 
 String planLabel(String? plan) => switch (plan) {
       'fiesta' => 'Fiesta',
@@ -201,8 +202,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final logged = Session.instance.isLoggedIn;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('LA TRIBUNA'),
+      appBar: CuervosAppBar(
+        'LA TRIBUNA',
         actions: [
           IconButton(
             tooltip: 'Salas de debate',

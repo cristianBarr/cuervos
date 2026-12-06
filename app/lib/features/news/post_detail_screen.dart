@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../../models/models.dart';
+import '../../widgets/cuervos_app_bar.dart';
 
 class PostDetailScreen extends StatelessWidget {
   const PostDetailScreen({super.key, required this.post});
@@ -19,7 +20,7 @@ class PostDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('NOTICIA')),
+      appBar: const CuervosAppBar('NOTICIA'),
       body: ListView(
         children: [
           if (post.imageUrl != null && post.imageUrl!.isNotEmpty)

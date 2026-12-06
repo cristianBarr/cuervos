@@ -4,6 +4,7 @@ import '../../core/theme.dart';
 import '../../data/auth_repository.dart';
 import '../../data/session.dart';
 import '../squad/squad_screen.dart';
+import '../../widgets/cuervos_app_bar.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -11,7 +12,7 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('MÁS')),
+      appBar: const CuervosAppBar('MÁS'),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 12),
         children: [

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 import '../../data/auth_repository.dart';
 import '../../data/session.dart';
+import '../../widgets/cuervos_app_bar.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -58,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('INGRESAR')),
+      appBar: const CuervosAppBar('INGRESAR'),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
